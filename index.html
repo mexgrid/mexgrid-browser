@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MexGrid Browser — Harami Coin Hub</title>
+  <style>
+    :root {
+      --bg: #070b17;
+      --surface: #0e162b;
+      --card: #14203c;
+      --card-elev: #1b2c52;
+      --border: #2c4373;
+      --text: #f8fafc;
+      --muted: #9eb3d6;
+      --sky: #38bdf8;
+      --sky-soft: #7dd3fc;
+      --pink: #f472b6;
+      --pink-deep: #ec4899;
+      --up: #34d399;
+      --down: #fb7185;
+      --google-blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top right, rgba(244, 114, 182, 0.08), transparent 40%), radial-gradient(circle at top left, rgba(56, 189, 248, 0.1), transparent 45%), var(--bg); color: var(--text); padding-bottom: 96px; overflow-x: hidden; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(7, 11, 23, 0.96); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28); padding: 10px 12px 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .brand-group { display: flex; align-items: center; gap: 8px; }
+    .menu-btn, .pill-btn {
+      background: linear-gradient(180deg, #1a2b4d, #111c34); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 3px 0 #050912, 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .menu-btn:active, .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #050912; }
+    .menu-btn { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; }
+    .pill-btn { padding: 6px 11px; }
+    .pill-btn:hover, .menu-btn:hover { border-color: var(--sky); color: var(--sky-soft); }
+    .top-title {
+      font-size: 14px; font-weight: 900; letter-spacing: 0.2px; cursor: pointer; user-select: none;
+      background: linear-gradient(90deg, var(--sky-soft), var(--pink));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .right-tools { display: flex; align-items: center; gap: 6px; position: relative; }
+    .wallet-chip {
+      display: none; align-items: center; gap: 5px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(244, 114, 182, 0.22));
+      border: 1px solid rgba(244, 114, 182, 0.65);
+      color: var(--pink); padding: 5px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 3px 0 #091224;
+    }
+    .wallet-chip.show { display: inline-flex; }
+
+    .social-menu {
+      position: absolute; top: calc(100% + 6px); right: 0; width: 185px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; display: none; overflow: hidden; z-index: 60;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.65);
+    }
+    .social-menu.open { display: block; }
+    .social-item {
+      display: flex; justify-content: space-between; padding: 9px 12px;
+      color: var(--text); text-decoration: none; font-size: 11.5px; font-weight: 700;
+      border-bottom: 1px solid rgba(148,163,184,0.12);
+    }
+    .social-item:last-child { border-bottom: none; }
+    .social-item:hover { background: var(--card); color: var(--pink); }
+
+    .search-wrap { position: relative; margin-bottom: 8px; }
+    .search-box {
+      display: flex; gap: 6px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 5px 3px 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .search-box:focus-within { border-color: var(--sky); }
+    .search-input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 12.5px; padding: 5px 4px; outline: none; }
+    .search-go { border: none; background: linear-gradient(90deg, var(--sky), var(--pink)); color: #070d1b; padding: 6px 13px; border-radius: 999px; font-size: 11px; font-weight: 900; cursor: pointer; }
+    .suggest-box {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: var(--card); border: 1px solid var(--sky); border-radius: 12px;
+      display: none; overflow: hidden; z-index: 50;
+    }
+    .suggest-box.open { display: block; }
+    .sug-btn {
+      width: 100%; background: none; border: none; border-bottom: 1px solid rgba(148,163,184,0.14);
+      color: var(--text); padding: 8px 12px; text-align: left; font-size: 12px; cursor: pointer;
+    }
+    .sug-btn:hover { background: var(--surface); color: var(--sky); }
+
+    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .cat-btn.active { background: linear-gradient(90deg, var(--sky), var(--pink)); color: #070d1b; border-color: transparent; font-weight: 900; }
+
+    .lang-bar { display: none; gap: 6px; overflow-x: auto; padding: 7px 0 1px; scrollbar-width: none; }
+    .lang-bar::-webkit-scrollbar { display: none; }
+    .lang-bar.show { display: flex; }
+    .lang-btn {
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      padding: 4px 10px; border-radius: 7px; font-size: 10.5px; white-space: nowrap; cursor: pointer;
+    }
+    .lang-btn.active { background: rgba(244, 114, 182, 0.16); color: var(--pink); border-color: var(--pink); font-weight: 800; }
+
+    /* Drawer */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 70; display: none; }
+    .drawer-overlay.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: -310px; bottom: 0; width: 292px; max-width: 88vw;
+      background: var(--surface); border-right: 1px solid var(--border);
+      z-index: 80; transition: left 0.22s ease; display: flex; flex-direction: column;
+    }
+    .drawer.open { left: 0; }
+    .drawer-head { padding: 13px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-title { font-size: 13.5px; font-weight: 900; color: var(--sky); }
+    .close-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px; cursor: pointer; font-size: 12px; }
+    .drawer-body { padding: 10px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+    .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 5px 0 #080f20; }
+    .auth-title { font-size: 12px; font-weight: 900; color: var(--pink); }
+    .auth-sub { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+    .auth-input {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 12px; outline: none;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+    .auth-input:focus { border-color: var(--sky); }
+    .auth-btn {
+      width: 100%; background: linear-gradient(90deg, var(--sky), var(--pink));
+      color: #070d1b; border: none; border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 0 #0b162d, 0 8px 18px rgba(56, 189, 248, 0.22);
+    }
+    .auth-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0b162d; }
+    .signout-btn { width: 100%; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+
+    .d-group-title { font-size: 10px; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; padding: 0 4px 5px; }
+    .d-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .d-item {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 8px; font-size: 10.5px; font-weight: 700;
+      text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .d-item:hover, .d-item.active { border-color: var(--pink); color: var(--pink); background: rgba(244, 114, 182, 0.12); }
+
+    /* Standalone Clean Wallet Page (3D Sky & Pink Theme) */
+    #walletPage { display: none; max-width: 920px; margin: 0 auto; padding: 14px; gap: 16px; align-content: start; }
+    #walletPage.active { display: grid; }
+
+    .hero-wallet-card {
+      background: linear-gradient(145deg, #101f3d, #1a2f59 52%, #2a183b 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 20px; padding: 19px; display: grid; gap: 14px;
+      box-shadow: 0 7px 0 #060b17, 0 18px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+    .wp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wp-badge {
+      font-size: 10.5px; font-weight: 900; letter-spacing: 0.6px; user-select: none;
+      color: var(--sky-soft); background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(244, 114, 182, 0.22));
+      border: 1px solid rgba(244, 114, 182, 0.55); padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 3px 0 #081022;
+    }
+    .lifetime-banner {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(244, 114, 182, 0.18));
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #f0f9ff; border-radius: 14px; padding: 12px 14px;
+      font-size: 11.5px; font-weight: 800; line-height: 1.45;
+      box-shadow: 0 4px 0 rgba(7, 13, 27, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .wp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .wp-box {
+      background: linear-gradient(165deg, rgba(13, 24, 48, 0.92), rgba(8, 15, 31, 0.96));
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 15px; padding: 14px; display: grid; gap: 5px;
+      box-shadow: 0 5px 0 #050914, 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .wp-label { font-size: 9.5px; font-weight: 800; color: var(--sky-soft); text-transform: uppercase; letter-spacing: 0.45px; }
+    .wp-val { font-size: 12px; font-weight: 800; color: var(--text); word-break: break-word; line-height: 1.35; }
+    .wp-val.pink { color: var(--pink); font-size: 14.5px; font-weight: 900; }
+    .wp-val.sky { color: var(--sky); font-size: 13px; font-weight: 900; }
+
+    .section-card {
+      background: linear-gradient(160deg, var(--card-elev), var(--surface));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 20px; padding: 18px; display: grid; gap: 12px;
+      box-shadow: 0 6px 0 #060b17, 0 14px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .card-heading { font-size: 12.5px; font-weight: 900; letter-spacing: 0.25px; }
+    .card-heading.pink { color: var(--pink); }
+    .card-heading.sky { color: var(--sky); }
+    .card-heading.mix { color: var(--sky-soft); }
+
+    .supply-card {
+      background: linear-gradient(155deg, #132242, #251738);
+      border: 1.5px solid rgba(244, 114, 182, 0.45);
+      border-radius: 20px; padding: 18px; display: grid; gap: 11px;
+      box-shadow: 0 6px 0 #060b17, 0 14px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .supply-row {
+      background: rgba(7, 13, 27, 0.84); border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 13px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 3px 0 #040812;
+    }
+    .supply-row-label { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .supply-row-num { font-size: 12px; font-weight: 900; color: var(--text); text-align: right; }
+    .supply-row-num.pink { color: var(--pink); font-size: 13px; }
+    .supply-row-num.sky { color: var(--sky); font-size: 13px; }
+
+    .stars-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .star-btn {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 3px 0 #050914;
+    }
+    .star-btn.on { color: var(--pink); border-color: var(--pink); background: rgba(244, 114, 182, 0.16); }
+
+    .comm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .comm-box {
+      background: rgba(7, 13, 27, 0.82); border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 13px; padding: 13px; display: grid; gap: 4px;
+      box-shadow: 0 3px 0 #040812;
+    }
+
+    .exchange-card {
+      background: linear-gradient(155deg, #0e1930, #19152e);
+      border: 1.5px dashed rgba(56, 189, 248, 0.7);
+      border-radius: 20px; padding: 18px; display: grid; gap: 11px;
+      box-shadow: 0 6px 0 #050914, 0 12px 24px rgba(0, 0, 0, 0.38);
+    }
+    .ex-status { font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+
+    /* Secret Admin Modal */
+    .admin-modal {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(6px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .admin-modal.open { display: flex; }
+    .admin-sheet {
+      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1.5px solid var(--pink);
+      border-radius: 18px; padding: 16px; display: grid; gap: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+    }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .field-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; display: block; }
+
+    /* Browser / News View */
+    #browserView { max-width: 920px; margin: 0 auto; padding: 12px; display: grid; gap: 11px; }
+    #browserView.hidden { display: none; }
+    .card {
+      background: linear-gradient(160deg, var(--card), var(--surface));
+      border: 1px solid var(--border); border-radius: 15px; padding: 14px;
+      box-shadow: 0 5px 0 #060b17, 0 10px 20px rgba(0, 0, 0, 0.34);
+    }
+    .badge {
+      display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14); color: var(--sky-soft); margin-bottom: 6px; font-weight: 800;
+    }
+    .headline { font-size: 13px; line-height: 1.42; font-weight: 800; margin-bottom: 7px; }
+    .meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .link { color: var(--pink); text-decoration: none; font-weight: 800; }
+
+    /* Footer Ad Slot + Bottom Ticker */
+    .footer-ad-bar {
+      position: fixed; left: 0; right: 0; bottom: 38px; z-index: 28;
+      background: rgba(14, 22, 43, 0.96); border-top: 1px solid var(--border);
+      padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 10.5px;
+    }
+    .ad-tag { color: var(--sky-soft); font-weight: 800; }
+    .ad-link { color: var(--pink); text-decoration: none; font-weight: 800; }
+
+    .ticker-wrap {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: #040814; border-top: 1px solid var(--sky);
+      height: 38px; overflow: hidden; display: flex; align-items: center;
+    }
+    .ticker-track {
+      display: inline-flex; white-space: nowrap; gap: 26px;
+      padding-left: 100%; animation: scrollLeft 28s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item { font-size: 11.5px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    @keyframes scrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand-group">
+        <button type="button" class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+        <div class="top-title" id="headerBrandLogo" onclick="registerSecretTap()">MexGrid Browser</div>
+      </div>
+
+      <div class="right-tools" id="socialWrap">
+        <button type="button" id="headerWalletChip" class="wallet-chip" onclick="openWalletPage()">
+          <span>Wallet</span>
+          <span id="headerCoinCount">0.00</span>
+        </button>
+        <button type="button" class="pill-btn" onclick="toggleSocialMenu()">Social ▾</button>
+        <button type="button" class="pill-btn" onclick="loadFeed()">↻</button>
+
+        <div id="socialMenu" class="social-menu">
+          <a class="social-item" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"><span>YouTube</span><span>↗</span></a>
+          <a class="social-item" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer"><span>Facebook</span><span>↗</span></a>
+          <a class="social-item" href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span>↗</span></a>
+          <a class="social-item" href="https://x.com" target="_blank" rel="noopener noreferrer"><span>X (Twitter)</span><span>↗</span></a>
+          <a class="social-item" href="https://web.telegram.org" target="_blank" rel="noopener noreferrer"><span>Telegram</span><span>↗</span></a>
+          <a class="social-item" href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span>↗</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-wrap" id="searchContainer">
+      <div class="search-box">
+        <input id="googleSearchInput" class="search-input" type="text" autocomplete="off" placeholder="Search Google, crypto, world news..." oninput="onSearchType()" onkeydown="onSearchKey(event)" />
+        <button type="button" class="search-go" onclick="openGoogleSearch()">Google</button>
+      </div>
+      <div id="suggestBox" class="suggest-box"></div>
+    </div>
+
+    <div class="cat-bar" id="quickCatBar">
+      <button class="cat-btn active" onclick="pickCategory('world_en', this)">World English</button>
+      <button class="cat-btn" onclick="pickCategory('crypto', this)">Crypto</button>
+      <button class="cat-btn" onclick="pickCategory('india_news', this)">India News</button>
+      <button class="cat-btn" onclick="pickCategory('cricket', this)">Cricket</button>
+      <button class="cat-btn" onclick="pickCategory('football', this)">Football</button>
+      <button class="cat-btn" onclick="pickCategory('markets', this)">Markets &amp; Gold</button>
+      <button class="cat-btn" onclick="pickCategory('tech', this)">Tech &amp; AI</button>
+    </div>
+
+    <div class="lang-bar" id="langBar">
+      <button class="lang-btn active" data-lang="all" onclick="pickLang('all', this)">All Languages</button>
+      <button class="lang-btn" data-lang="hi" onclick="pickLang('hi', this)">Hindi</button>
+      <button class="lang-btn" data-lang="bn" onclick="pickLang('bn', this)">Bengali</button>
+      <button class="lang-btn" data-lang="or" onclick="pickLang('or', this)">Odia</button>
+      <button class="lang-btn" data-lang="te" onclick="pickLang('te', this)">Telugu</button>
+      <button class="lang-btn" data-lang="ta" onclick="pickLang('ta', this)">Tamil</button>
+    </div>
+  </header>
+
+  <div id="drawerOverlay" class="drawer-overlay" onclick="toggleDrawer(false)"></div>
+  <aside id="sideDrawer" class="drawer">
+    <div class="drawer-head">
+      <span class="drawer-title">MexGrid Menu</span>
+      <button type="button" class="close-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="auth-box">
+        <div class="auth-title" id="drawerAuthTitle">Member Sign In</div>
+        <div class="auth-sub" id="drawerAuthDesc">
+          Browse freely anytime. Sign in with your Gmail and Member ID to confirm your Harami Coin Wallet.
+        </div>
+        <input id="drawerEmailInput" class="auth-input" type="email" placeholder="Enter your Gmail..." />
+        <input id="drawerMemberIdInput" class="auth-input" type="text" placeholder="Member ID (e.g. MGSML2002)" />
+        <button type="button" class="auth-btn" onclick="handleSignIn()">Confirm Sign In</button>
+        <button type="button" id="drawerSignOutBtn" class="signout-btn" style="display:none;" onclick="handleSignOut()">Sign Out</button>
+      </div>
+      <div id="drawerContent" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </aside>
+
+  <!-- Standalone Clean Wallet Page -->
+  <section id="walletPage">
+    <div class="hero-wallet-card">
+      <div class="wp-top">
+        <span class="wp-badge" id="walletSecretBadge" onclick="registerSecretTap()">HARAMI COIN WALLET</span>
+        <button type="button" class="pill-btn" onclick="openBrowserView()">← Back to Browser</button>
+      </div>
+
+      <div class="lifetime-banner" id="walletWelcomeBanner">
+        You have earned 500 Harami Coins on sign-in, permanently saved for lifetime in your wallet.
+      </div>
+
+      <div class="wp-grid">
+        <div class="wp-box">
+          <div class="wp-label">Signed-In Gmail</div>
+          <div class="wp-val" id="wpEmail">—</div>
+        </div>
+        <div class="wp-box">
+          <div class="wp-label">Member ID</div>
+          <div class="wp-val pink" id="wpMemberId">—</div>
+        </div>
+        <div class="wp-box">
+          <div class="wp-label">Your Lifetime Balance</div>
+          <div class="wp-val sky"><span id="wpCoins">0.00</span> HRC</div>
+        </div>
+        <div class="wp-box">
+          <div class="wp-label">Watch Time Rate</div>
+          <div class="wp-val" id="wpHourlyRateText">1 hr = 1.00 HRC</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input id="wpBindMemberInput" class="auth-input" style="flex:1; min-width:160px;" type="text" placeholder="Confirm Member ID (e.g. MGSML2002)..." />
+        <button type="button" class="pill-btn" style="padding:9px 14px; color:var(--pink); border-color:var(--pink);" onclick="bindManualMemberId()">Confirm ID</button>
+      </div>
+
+      <div style="font-size:10.5px; font-weight:800; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span id="wpIdSourceNote">ID Confirmed</span>
+        <span id="wpSyncStatus">Active</span>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="card-heading pink" id="reviewCardTitle">5-Star Review &amp; Description (+5 HRC)</div>
+      <div class="stars-row" id="starsRow">
+        <button type="button" class="star-btn" data-s="1" onclick="setStar(1)">★</button>
+        <button type="button" class="star-btn" data-s="2" onclick="setStar(2)">★</button>
+        <button type="button" class="star-btn" data-s="3" onclick="setStar(3)">★</button>
+        <button type="button" class="star-btn" data-s="4" onclick="setStar(4)">★</button>
+        <button type="button" class="star-btn" data-s="5" onclick="setStar(5)">★</button>
+        <span style="font-size:11px; font-weight:800; color:var(--muted);" id="starLabel">Select 5 stars</span>
+      </div>
+      <input id="reviewDescInput" class="auth-input" type="text" placeholder="Write a short description with your 5-star rating..." />
+      <button type="button" class="auth-btn" id="reviewSubmitBtn" onclick="submitFiveStarReview()">Submit 5-Star Review (+5 HRC)</button>
+    </div>
+
+    <div class="section-card">
+      <div class="card-heading sky" id="commentCardTitle">Community Comment (+5 HRC)</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input id="walletCommentInput" class="auth-input" style="flex:1; min-width:170px;" type="text" placeholder="Write a comment to earn +5 HRC..." />
+        <button type="button" class="auth-btn" id="commentSubmitBtn" style="width:auto; padding:9px 15px;" onclick="submitWalletComment()">Post (+5 HRC)</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="card-heading mix">Browser Community &amp; Exchange Readiness</div>
+      <div class="comm-stats">
+        <div class="comm-box">
+          <div class="wp-label">Total Community Members</div>
+          <div class="wp-val pink" id="wpTotalUsers">0</div>
+        </div>
+        <div class="comm-box">
+          <div class="wp-label">Exchange Listing Pool</div>
+          <div class="wp-val sky">Ready for Listing</div>
+        </div>
+      </div>
+      <div style="font-size:11px; font-weight:700; color:var(--muted); line-height:1.45;">
+        Growing active browser community members for future exchange listing visibility and ecosystem expansion.
+      </div>
+    </div>
+
+    <div class="supply-card">
+      <div class="card-heading sky">Global Supply Minus Tracker</div>
+
+      <div class="supply-row">
+        <span class="supply-row-label">Total World Supply</span>
+        <span class="supply-row-num" id="wpTotalSupplyLabel">25,00,00,000 HRC</span>
+      </div>
+
+      <div class="supply-row">
+        <span class="supply-row-label">Total Claimed / Mined</span>
+        <span class="supply-row-num pink" id="wpClaimedTotal">0.00 HRC</span>
+      </div>
+
+      <div class="supply-row">
+        <span class="supply-row-label">Remaining Pool (Minus)</span>
+        <span class="supply-row-num sky" id="wpRemainingPool">250000000.00 HRC</span>
+      </div>
+    </div>
+
+    <div class="exchange-card">
+      <div class="card-heading pink">Future Exchange Transfer</div>
+      <input id="exchangeTargetInput" class="auth-input" type="text" placeholder="Exchange Wallet Address or UID (Coming Soon)..." />
+      <button type="button" class="pill-btn" style="width:100%; padding:10px 12px;" onclick="prepareExchangeRequest()">Save Transfer Destination</button>
+      <div class="ex-status" id="exchangeStatusNote">Ready to connect when exchange transfer goes live.</div>
+    </div>
+  </section>
+
+  <!-- Secret Admin Panel Modal -->
+  <div id="adminModal" class="admin-modal">
+    <div class="admin-sheet">
+      <div class="wp-top">
+        <span class="wp-badge">COIN CONTROL PANEL</span>
+        <button type="button" class="close-btn" onclick="closeAdminModal()">✕</button>
+      </div>
+
+      <div id="adminLockBox" style="display:grid; gap:9px;">
+        <div style="font-size:11.5px; font-weight:800; color:var(--muted);">Enter Admin Passcode</div>
+        <input id="adminPassInput" class="auth-input" type="password" placeholder="Passcode..." onkeydown="if(event.key==='Enter') unlockAdminPanel()" />
+        <button type="button" class="auth-btn" onclick="unlockAdminPanel()">Unlock Control Panel</button>
+      </div>
+
+      <div id="adminControlsBox" style="display:none; gap:11px;">
+        <div class="admin-grid">
+          <div>
+            <label class="field-lbl" for="cfgWelcomeCoins">Welcome Bonus (e.g. 500, 100, 50)</label>
+            <input id="cfgWelcomeCoins" class="auth-input" type="number" step="1" min="0" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfgActionCoins">Review / Comment Reward</label>
+            <input id="cfgActionCoins" class="auth-input" type="number" step="0.5" min="0" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfgHourlyRate">Hourly Watch Rate (HRC/hr)</label>
+            <input id="cfgHourlyRate" class="auth-input" type="number" step="0.05" min="0.01" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfgTotalSupply">Total World Supply</label>
+            <input id="cfgTotalSupply" class="auth-input" type="number" step="1" min="1" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-lbl" for="cfgActiveBonus">Active User Bonus Adjustment (HRC)</label>
+          <input id="cfgActiveBonus" class="auth-input" type="number" step="1" />
+        </div>
+
+        <button type="button" class="auth-btn" onclick="saveCoinControls()">Save Coin Settings</button>
+
+        <div style="border-top:1px solid var(--border); padding-top:10px; display:grid; gap:8px;">
+          <label class="field-lbl" for="cfgNewPass">Change Admin Passcode</label>
+          <input id="cfgNewPass" class="auth-input" type="password" placeholder="New passcode..." />
+          <button type="button" class="pill-btn" style="width:100%; padding:9px 12px; color:var(--pink); border-color:var(--pink);" onclick="updateAdminPasscode()">Update Passcode</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browser & News View -->
+  <main id="browserView">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span id="feedHeading" style="font-size:13.5px; font-weight:900; color:var(--sky-soft);">World English</span>
+      <span id="feedStatus" style="font-size:11px; font-weight:700; color:var(--muted);">Live RSS</span>
+    </div>
+    <div id="feedList" style="display:grid; gap:11px;"></div>
+  </main>
+
+  <!-- Footer Ad Slot -->
+  <div class="footer-ad-bar" id="footerAdBar">
+    <span class="ad-tag">Ad Slot:</span>
+    <a id="footerAdLink" class="ad-link" href="https://news.google.com" target="_blank" rel="noopener noreferrer">
+      Featured Update — Tap if interested ↗
+    </a>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <script>
+    const CLIENT_CONFIG = {
+      apiKey: "AIzaSyDfN-bzvkvDKH4zFMztm_PZVmRH01gL63Y",
+      authDomain: "mgs-mega-project.firebaseapp.com",
+      projectId: "mgs-mega-project",
+      storageBucket: "mgs-mega-project.firebasestorage.app",
+      messagingSenderId: "802244407572",
+      appId: "1:802244407572:web:05985d2c0dd43763269201",
+      measurementId: "G-3XK6RBP4ET"
+    };
+
+    const CLOUD_DB_URL = `https://${CLIENT_CONFIG.projectId}-default-rtdb.firebaseio.com`;
+
+    const DEFAULT_COIN_SETTINGS = {
+      welcomeCoins: 500,
+      actionRewardCoins: 5,
+      hourlyRate: 1,
+      totalSupply: 250000000
+    };
+
+    function getCoinSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("mexgrid_coin_settings") || "{}");
+        return {
+          welcomeCoins: Number.isFinite(Number(raw.welcomeCoins)) && Number(raw.welcomeCoins) >= 0 ? Number(raw.welcomeCoins) : DEFAULT_COIN_SETTINGS.welcomeCoins,
+          actionRewardCoins: Number.isFinite(Number(raw.actionRewardCoins)) && Number(raw.actionRewardCoins) >= 0 ? Number(raw.actionRewardCoins) : DEFAULT_COIN_SETTINGS.actionRewardCoins,
+          hourlyRate: Number.isFinite(Number(raw.hourlyRate)) && Number(raw.hourlyRate) > 0 ? Number(raw.hourlyRate) : DEFAULT_COIN_SETTINGS.hourlyRate,
+          totalSupply: Number.isFinite(Number(raw.totalSupply)) && Number(raw.totalSupply) > 0 ? Number(raw.totalSupply) : DEFAULT_COIN_SETTINGS.totalSupply
+        };
+      } catch (_) {
+        return { ...DEFAULT_COIN_SETTINGS };
+      }
+    }
+
+    function getAdminPasscode() {
+      return localStorage.getItem("mexgrid_admin_pass") || "1234";
+    }
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    function registerSecretTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1400);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openAdminModal();
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminLockBox").style.display = "grid";
+      document.getElementById("adminControlsBox").style.display = "none";
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function unlockAdminPanel() {
+      const entered = (document.getElementById("adminPassInput").value || "").trim();
+      if (entered !== getAdminPasscode()) {
+        alert("Invalid passcode.");
+        return;
+      }
+      const cfg = getCoinSettings();
+      document.getElementById("cfgWelcomeCoins").value = String(cfg.welcomeCoins);
+      document.getElementById("cfgActionCoins").value = String(cfg.actionRewardCoins);
+      document.getElementById("cfgHourlyRate").value = String(cfg.hourlyRate);
+      document.getElementById("cfgTotalSupply").value = String(cfg.totalSupply);
+
+      const email = currentEmail();
+      document.getElementById("cfgActiveBonus").value = email ? String(loadWallet(email).bonusCoins) : "0";
+
+      document.getElementById("adminLockBox").style.display = "none";
+      document.getElementById("adminControlsBox").style.display = "grid";
+    }
+
+    async function saveCoinControls() {
+      const wVal = Number(document.getElementById("cfgWelcomeCoins").value);
+      const aVal = Number(document.getElementById("cfgActionCoins").value);
+      const hVal = Number(document.getElementById("cfgHourlyRate").value);
+      const sVal = Number(document.getElementById("cfgTotalSupply").value);
+      const bVal = Number(document.getElementById("cfgActiveBonus").value);
+
+      const updatedCfg = {
+        welcomeCoins: Number.isFinite(wVal) && wVal >= 0 ? wVal : DEFAULT_COIN_SETTINGS.welcomeCoins,
+        actionRewardCoins: Number.isFinite(aVal) && aVal >= 0 ? aVal : DEFAULT_COIN_SETTINGS.actionRewardCoins,
+        hourlyRate: Number.isFinite(hVal) && hVal > 0 ? hVal : DEFAULT_COIN_SETTINGS.hourlyRate,
+        totalSupply: Number.isFinite(sVal) && sVal > 0 ? sVal : DEFAULT_COIN_SETTINGS.totalSupply
+      };
+      localStorage.setItem("mexgrid_coin_settings", JSON.stringify(updatedCfg));
+
+      const email = currentEmail();
+      if (email && Number.isFinite(bVal)) {
+        const w = loadWallet(email);
+        w.bonusCoins = bVal;
+        saveWallet(email, w);
+        await syncCloud(email, w);
+      }
+
+      refreshWalletUI();
+      renderTicker();
+      alert("Coin settings saved.");
+    }
+
+    function updateAdminPasscode() {
+      const nextPass = (document.getElementById("cfgNewPass").value || "").trim();
+      if (!nextPass || nextPass.length < 3) {
+        alert("Enter a passcode with at least 3 characters.");
+        return;
+      }
+      localStorage.setItem("mexgrid_admin_pass", nextPass);
+      document.getElementById("cfgNewPass").value = "";
+      alert("Admin passcode updated.");
+    }
+
+    const CATEGORY_GROUPS = [
+      {
+        group: "Global & Headlines",
+        items: [
+          { id: "world_en", name: "World English", rss: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en" },
+          { id: "top_global", name: "Top Global", rss: "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en" },
+          { id: "india_news", name: "India News", rss: "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en" },
+          { id: "us_news", name: "US News", rss: "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en" },
+          { id: "europe", name: "Europe", rss: "https://news.google.com/rss/search?q=Europe+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "asia", name: "Asia Pacific", rss: "https://news.google.com/rss/search?q=Asia+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "politics", name: "Politics", rss: "https://news.google.com/rss/search?q=world+politics+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "defense", name: "Defense", rss: "https://news.google.com/rss/search?q=defense+military+news&hl=en-US&gl=US&ceid=US:en" }
+        ]
+      },
+      {
+        group: "Crypto & Finance",
+        items: [
+          { id: "crypto", name: "Crypto News", rss: "https://news.google.com/rss/search?q=cryptocurrency+bitcoin+ethereum+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "bitcoin", name: "Bitcoin (BTC)", rss: "https://news.google.com/rss/search?q=Bitcoin+BTC+price+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "altcoins", name: "Altcoins & Web3", rss: "https://news.google.com/rss/search?q=Web3+altcoins+DeFi+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "markets", name: "Markets & Gold", rss: "https://news.google.com/rss/search?q=Sensex+Nifty+gold+rate+India&hl=en-IN&gl=IN&ceid=IN:en" },
+          { id: "business", name: "Business", rss: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en" },
+          { id: "stocks", name: "Global Stocks", rss: "https://news.google.com/rss/search?q=stock+market+wall+street+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "startups", name: "Startups", rss: "https://news.google.com/rss/search?q=startups+funding+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "economy", name: "Economy", rss: "https://news.google.com/rss/search?q=global+economy+inflation+news&hl=en-US&gl=US&ceid=US:en" }
+        ]
+      },
+      {
+        group: "Tech & Science",
+        items: [
+          { id: "tech", name: "Tech & AI", rss: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en" },
+          { id: "ai", name: "Artificial Intel", rss: "https://news.google.com/rss/search?q=AI+artificial+intelligence+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "android", name: "Android & Apps", rss: "https://news.google.com/rss/search?q=Android+mobile+apps+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "cyber", name: "Cybersecurity", rss: "https://news.google.com/rss/search?q=cybersecurity+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "science", name: "Science", rss: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en" },
+          { id: "space", name: "Space & NASA", rss: "https://news.google.com/rss/search?q=space+NASA+ISRO+news&hl=en-US&gl=US&ceid=US:en" }
+        ]
+      },
+      {
+        group: "Sports & Entertainment",
+        items: [
+          { id: "cricket", name: "Cricket", rss: "https://news.google.com/rss/search?q=cricket+match+news+today&hl=en-IN&gl=IN&ceid=IN:en" },
+          { id: "football", name: "Football", rss: "https://news.google.com/rss/search?q=football+soccer+news+today&hl=en-US&gl=US&ceid=US:en" },
+          { id: "sports", name: "All Sports", rss: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-US&gl=US&ceid=US:en" },
+          { id: "movies", name: "Movies & Cinema", rss: "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-US&gl=US&ceid=US:en" },
+          { id: "gaming", name: "Gaming & Esports", rss: "https://news.google.com/rss/search?q=gaming+esports+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "music", name: "Music", rss: "https://news.google.com/rss/search?q=new+music+releases+news&hl=en-US&gl=US&ceid=US:en" }
+        ]
+      },
+      {
+        group: "Lifestyle & Career",
+        items: [
+          { id: "health", name: "Health", rss: "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-US&gl=US&ceid=US:en" },
+          { id: "jobs", name: "Jobs & Careers", rss: "https://news.google.com/rss/search?q=jobs+career+recruitment+India&hl=en-IN&gl=IN&ceid=IN:en" },
+          { id: "education", name: "Education", rss: "https://news.google.com/rss/search?q=education+news&hl=en-IN&gl=IN&ceid=IN:en" },
+          { id: "travel", name: "Travel", rss: "https://news.google.com/rss/search?q=travel+tourism+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "autos", name: "Autos & EV", rss: "https://news.google.com/rss/search?q=cars+electric+vehicles+news&hl=en-US&gl=US&ceid=US:en" },
+          { id: "climate", name: "Climate & Weather", rss: "https://news.google.com/rss/search?q=climate+environment+news&hl=en-US&gl=US&ceid=US:en" }
+        ]
+      }
+    ];
+
+    const ALL_CATS = CATEGORY_GROUPS.flatMap(g => g.items);
+    const INDIA_LANG_RSS = {
+      hi: "https://news.google.com/rss?hl=hi-IN&gl=IN&ceid=IN:hi",
+      bn: "https://news.google.com/rss?hl=bn-IN&gl=IN&ceid=IN:bn",
+      or: "https://news.google.com/rss?hl=or-IN&gl=IN&ceid=IN:or",
+      te: "https://news.google.com/rss?hl=te-IN&gl=IN&ceid=IN:te",
+      ta: "https://news.google.com/rss?hl=ta-IN&gl=IN&ceid=IN:ta"
+    };
+    const LANG_LABELS = { hi: "Hindi", bn: "Bengali", or: "Odia", te: "Telugu", ta: "Tamil" };
+
+    let activeCat = ALL_CATS[0];
+    let activeLang = "all";
+    let selectedStar = 0;
+    let sugTimer = null;
+
+    function formatMgsmlCode(rawVal) {
+      const s = String(rawVal || "").trim();
+      if (!s) return "";
+      if (/^MGSML/i.test(s)) {
+        return "MGSML" + s.slice(5).replace(/^[_-]+/, "");
+      }
+      if (/^\d+$/.test(s)) {
+        return "MGSML" + s;
+      }
+      return s.toUpperCase();
+    }
+
+    function emailAliasKey(email) {
+      return "HRC_" + String(email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+    }
+
+    function currentEmail() {
+      return localStorage.getItem("mexgrid_signed_email") || "";
+    }
+
+    function getUserRegistry() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("mexgrid_signed_users") || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function registerSignedUser(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!clean) return;
+      const list = getUserRegistry();
+      if (!list.includes(clean)) {
+        list.push(clean);
+        localStorage.setItem("mexgrid_signed_users", JSON.stringify(list));
+      }
+    }
+
+    function storagePrefix(email) {
+      return "hrc_" + String(email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+    }
+
+    function loadWallet(email) {
+      const p = storagePrefix(email);
+      const rawMid = localStorage.getItem(p + "_mid") || "";
+      const isMgsml = /^MGSML/i.test(rawMid);
+      return {
+        memberId: isMgsml ? formatMgsmlCode(rawMid) : "",
+        idSource: localStorage.getItem(p + "_id_src") || (isMgsml ? "Confirmed MGSML ID" : "Pending MGSML ID"),
+        welcomeClaimed: localStorage.getItem(p + "_welcome_claimed") === "1",
+        bonusCoins: Number(localStorage.getItem(p + "_bonus") || "0"),
+        elapsedSeconds: Number(localStorage.getItem(p + "_sec") || "0"),
+        exchangeDest: localStorage.getItem(p + "_ex_dest") || ""
+      };
+    }
+
+    function saveWallet(email, w) {
+      const p = storagePrefix(email);
+      const mid = formatMgsmlCode(w.memberId);
+      if (mid) {
+        localStorage.setItem(p + "_mid", mid);
+      } else {
+        localStorage.removeItem(p + "_mid");
+      }
+      localStorage.setItem(p + "_id_src", String(w.idSource || (mid ? "Confirmed MGSML ID" : "Pending MGSML ID")));
+      localStorage.setItem(p + "_welcome_claimed", w.welcomeClaimed ? "1" : "0");
+      localStorage.setItem(p + "_bonus", String(Number(w.bonusCoins) || 0));
+      localStorage.setItem(p + "_sec", String(Math.max(0, Number(w.elapsedSeconds) || 0)));
+      localStorage.setItem(p + "_ex_dest", String(w.exchangeDest || ""));
+    }
+
+    function totalHaramiCoins(w) {
+      const cfg = getCoinSettings();
+      const welcome = w.welcomeClaimed ? cfg.welcomeCoins : 0;
+      const timeCoins = ((Number(w.elapsedSeconds) || 0) / 3600) * cfg.hourlyRate;
+      const rawTotal = welcome + timeCoins + (Number(w.bonusCoins) || 0);
+      return Number(Math.min(1000000, Math.max(0, rawTotal)).toFixed(4));
+    }
+
+    function computeGlobalClaimedAndRemaining() {
+      const cfg = getCoinSettings();
+      const users = getUserRegistry();
+      let claimed = 0;
+      users.forEach(u => {
+        claimed += totalHaramiCoins(loadWallet(u));
+      });
+      const roundedClaimed = Number(claimed.toFixed(2));
+      const remaining = Math.max(0, Number((cfg.totalSupply - roundedClaimed).toFixed(2)));
+      return { claimed: roundedClaimed, remaining, totalSupply: cfg.totalSupply };
+    }
+
+    async function scanWalletNodeForEmail(email) {
+      if (!CLOUD_DB_URL || !email) return null;
+      const target = String(email).trim().toLowerCase();
+      const base = CLOUD_DB_URL.replace(/\/+$/, "");
+
+      try {
+        const res = await fetch(`${base}/harami_wallets.json`);
+        if (!res.ok) return null;
+        const allWallets = await res.json();
+        if (!allWallets || typeof allWallets !== "object") return null;
+
+        for (const [nodeKey, rec] of Object.entries(allWallets)) {
+          if (!rec || typeof rec !== "object") continue;
+          const recEmail = String(rec.email || rec.gmail || "").trim().toLowerCase();
+          if (recEmail === target) {
+            const rawCandidate = rec.member_id || rec.memberId || rec.mgsml_id || (/^MGSML/i.test(nodeKey) ? nodeKey : "");
+            const detectedMid = formatMgsmlCode(rawCandidate);
+            return {
+              memberId: detectedMid,
+              idSource: detectedMid ? "Firebase Wallet Match" : "Confirmed MGSML ID",
+              welcomeClaimed: Boolean(rec.welcome_claimed) || Number(rec.harami_coins || 0) >= 50,
+              bonusCoins: Number(rec.bonus_coins || 0),
+              elapsedSeconds: Number(rec.elapsed_seconds || 0),
+              exchangeDest: String(rec.exchange_destination || "")
+            };
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function syncCloud(email, w) {
+      const note = document.getElementById("wpSyncStatus");
+      if (!CLOUD_DB_URL || !email) return;
+      const base = CLOUD_DB_URL.replace(/\/+$/, "");
+      const targetKey = formatMgsmlCode(w.memberId) || emailAliasKey(email);
+      const coinsNum = totalHaramiCoins(w);
+
+      try {
+        const res = await fetch(`${base}/harami_wallets/${encodeURIComponent(targetKey)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            member_id: formatMgsmlCode(w.memberId) || "",
+            email: String(email).trim().toLowerCase(),
+            harami_coins: coinsNum,
+            welcome_claimed: Boolean(w.welcomeClaimed),
+            bonus_coins: Number(w.bonusCoins) || 0,
+            elapsed_seconds: Math.max(0, Math.floor(Number(w.elapsedSeconds) || 0)),
+            exchange_destination: String(w.exchangeDest || ""),
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error("Write rejected");
+        if (note) note.textContent = "Synced";
+      } catch (_) {
+        if (note) note.textContent = "Saved Locally";
+      }
+    }
+
+    function refreshWalletUI() {
+      const cfg = getCoinSettings();
+      const email = currentEmail();
+      const chip = document.getElementById("headerWalletChip");
+      const signOutBtn = document.getElementById("drawerSignOutBtn");
+      const authTitle = document.getElementById("drawerAuthTitle");
+      const authDesc = document.getElementById("drawerAuthDesc");
+      const emailInp = document.getElementById("drawerEmailInput");
+      const pool = computeGlobalClaimedAndRemaining();
+
+      document.getElementById("walletWelcomeBanner").textContent =
+        `You have earned ${cfg.welcomeCoins} Harami Coins on sign-in, permanently saved for lifetime in your wallet.`;
+      document.getElementById("wpHourlyRateText").textContent = `1 hr = ${cfg.hourlyRate.toFixed(2)} HRC`;
+      document.getElementById("reviewCardTitle").textContent = `5-Star Review & Description (+${cfg.actionRewardCoins} HRC)`;
+      document.getElementById("reviewSubmitBtn").textContent = `Submit 5-Star Review (+${cfg.actionRewardCoins} HRC)`;
+      document.getElementById("commentCardTitle").textContent = `Community Comment (+${cfg.actionRewardCoins} HRC)`;
+      document.getElementById("commentSubmitBtn").textContent = `Post (+${cfg.actionRewardCoins} HRC)`;
+      document.getElementById("walletCommentInput").placeholder = `Write a comment to earn +${cfg.actionRewardCoins} HRC...`;
+      document.getElementById("wpTotalSupplyLabel").textContent = `${pool.totalSupply.toLocaleString("en-IN")} HRC`;
+
+      document.getElementById("wpTotalUsers").textContent = String(getUserRegistry().length);
+      document.getElementById("wpClaimedTotal").textContent = `${pool.claimed.toFixed(2)} HRC`;
+      document.getElementById("wpRemainingPool").textContent = `${pool.remaining.toFixed(2)} HRC`;
+
+      if (!email) {
+        chip.classList.remove("show");
+        signOutBtn.style.display = "none";
+        authTitle.textContent = "Member Sign In";
+        authDesc.textContent = "Browse freely anytime. Sign in with your Gmail and Member ID to confirm your Harami Coin Wallet.";
+        document.getElementById("wpEmail").textContent = "Not Signed In";
+        document.getElementById("wpMemberId").textContent = "—";
+        document.getElementById("wpCoins").textContent = "0.00";
+        document.getElementById("wpIdSourceNote").textContent = "Sign in to confirm ID";
+        return;
+      }
+
+      const w = loadWallet(email);
+      const coinsFormatted = totalHaramiCoins(w).toFixed(2);
+      const displayMid = formatMgsmlCode(w.memberId) || "ENTER MGSML ID";
+
+      chip.classList.add("show");
+      signOutBtn.style.display = "block";
+      authTitle.textContent = "Signed In";
+      authDesc.textContent = `Active: ${email}`;
+      emailInp.value = email;
+
+      document.getElementById("headerCoinCount").textContent = coinsFormatted;
+      document.getElementById("wpEmail").textContent = email;
+      document.getElementById("wpMemberId").textContent = displayMid;
+      document.getElementById("wpCoins").textContent = coinsFormatted;
+      document.getElementById("wpIdSourceNote").textContent = w.idSource || "ID Confirmed";
+
+      const midInp = document.getElementById("drawerMemberIdInput");
+      if (midInp && w.memberId) midInp.value = w.memberId;
+
+      const bindInp = document.getElementById("wpBindMemberInput");
+      if (bindInp && w.memberId) bindInp.value = w.memberId;
+
+      if (w.exchangeDest && document.getElementById("exchangeTargetInput")) {
+        document.getElementById("exchangeTargetInput").value = w.exchangeDest;
+      }
+    }
+
+    function openWalletPage() {
+      if (!currentEmail()) {
+        alert("Sign in from the menu (☰) first to open your Harami Coin Wallet.");
+        toggleDrawer(true);
+        return;
+      }
+      refreshWalletUI();
+      document.getElementById("browserView").classList.add("hidden");
+      document.getElementById("walletPage").classList.add("active");
+    }
+
+    function openBrowserView() {
+      document.getElementById("walletPage").classList.remove("active");
+      document.getElementById("browserView").classList.remove("hidden");
+    }
+
+    async function handleSignIn() {
+      const email = (document.getElementById("drawerEmailInput").value || "").trim().toLowerCase();
+      const typedMid = formatMgsmlCode((document.getElementById("drawerMemberIdInput").value || "").trim());
+      if (!email || !email.includes("@")) {
+        alert("Enter a valid Gmail address.");
+        return;
+      }
+      localStorage.setItem("mexgrid_signed_email", email);
+      registerSignedUser(email);
+
+      const scanned = await scanWalletNodeForEmail(email);
+      const local = loadWallet(email);
+      const finalMid = typedMid || (scanned && scanned.memberId) || local.memberId || "";
+
+      const w = {
+        memberId: finalMid,
+        idSource: typedMid
+          ? "Confirmed MGSML ID"
+          : (scanned && scanned.memberId)
+            ? "Firebase Wallet Match"
+            : (local.memberId ? "Confirmed MGSML ID" : "Enter MGSML ID"),
+        welcomeClaimed: Boolean(scanned && scanned.welcomeClaimed) || local.welcomeClaimed || true,
+        bonusCoins: Math.max(Number(scanned && scanned.bonusCoins) || 0, local.bonusCoins),
+        elapsedSeconds: Math.max(Number(scanned && scanned.elapsedSeconds) || 0, local.elapsedSeconds),
+        exchangeDest: (scanned && scanned.exchangeDest) || local.exchangeDest || ""
+      };
+
+      saveWallet(email, w);
+      await syncCloud(email, w);
+      refreshWalletUI();
+      renderTicker();
+      toggleDrawer(false);
+      openWalletPage();
+    }
+
+    async function bindManualMemberId() {
+      const email = currentEmail();
+      if (!email) return openWalletPage();
+      const raw = (document.getElementById("wpBindMemberInput").value || "").trim();
+      const formatted = formatMgsmlCode(raw);
+      if (!formatted) {
+        alert("Enter a Member ID (for example: MGSML2002).");
+        return;
+      }
+      const w = loadWallet(email);
+      w.memberId = formatted;
+      w.idSource = "Confirmed MGSML ID";
+      saveWallet(email, w);
+      await syncCloud(email, w);
+      refreshWalletUI();
+      alert(`Member ID confirmed: ${formatted}`);
+    }
+
+    function handleSignOut() {
+      localStorage.removeItem("mexgrid_signed_email");
+      openBrowserView();
+      refreshWalletUI();
+    }
+
+    function setStar(n) {
+      selectedStar = n;
+      document.querySelectorAll("#starsRow .star-btn").forEach(b => {
+        b.classList.toggle("on", Number(b.dataset.s) <= n);
+      });
+      document.getElementById("starLabel").textContent = `${n} / 5 Stars`;
+    }
+
+    async function submitFiveStarReview() {
+      const email = currentEmail();
+      if (!email) return openWalletPage();
+      const cfg = getCoinSettings();
+      const desc = (document.getElementById("reviewDescInput").value || "").trim();
+      if (selectedStar !== 5 || !desc) {
+        alert(`Select 5 stars and write a description to claim +${cfg.actionRewardCoins} Harami Coins.`);
+        return;
+      }
+      const w = loadWallet(email);
+      w.bonusCoins += cfg.actionRewardCoins;
+      saveWallet(email, w);
+      document.getElementById("reviewDescInput").value = "";
+      refreshWalletUI();
+      renderTicker();
+      await syncCloud(email, w);
+      if (CLOUD_DB_URL) {
+        try {
+          const revId = "rev_" + Date.now();
+          await fetch(`${CLOUD_DB_URL.replace(/\/+$/, "")}/five_star_reviews/${revId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email,
+              member_id: formatMgsmlCode(w.memberId) || "",
+              rating: 5,
+              description: desc,
+              created_at: new Date().toISOString()
+            })
+          });
+        } catch (_) {}
+      }
+      alert(`+${cfg.actionRewardCoins} Harami Coins permanently added.`);
+    }
+
+    async function submitWalletComment() {
+      const email = currentEmail();
+      if (!email) return openWalletPage();
+      const cfg = getCoinSettings();
+      const txt = (document.getElementById("walletCommentInput").value || "").trim();
+      if (!txt) return;
+      const w = loadWallet(email);
+      w.bonusCoins += cfg.actionRewardCoins;
+      saveWallet(email, w);
+      document.getElementById("walletCommentInput").value = "";
+      refreshWalletUI();
+      renderTicker();
+      await syncCloud(email, w);
+      alert(`+${cfg.actionRewardCoins} Harami Coins permanently added.`);
+    }
+
+    async function prepareExchangeRequest() {
+      const email = currentEmail();
+      if (!email) return openWalletPage();
+      const dest = (document.getElementById("exchangeTargetInput").value || "").trim();
+      const w = loadWallet(email);
+      w.exchangeDest = dest;
+      saveWallet(email, w);
+      await syncCloud(email, w);
+      document.getElementById("exchangeStatusNote").textContent = dest
+        ? `Saved destination: ${dest}. Ready for exchange transfer.`
+        : "Enter an exchange wallet address or UID to save.";
+    }
+
+    setInterval(() => {
+      const email = currentEmail();
+      if (!email || document.visibilityState !== "visible") return;
+      const w = loadWallet(email);
+      w.elapsedSeconds += 1;
+      saveWallet(email, w);
+      refreshWalletUI();
+    }, 1000);
+
+    function buildDrawer() {
+      const box = document.getElementById("drawerContent");
+      box.innerHTML = CATEGORY_GROUPS.map(g => `
+        <div>
+          <div class="d-group-title">${esc(g.group)}</div>
+          <div class="d-grid">
+            ${g.items.map(it => `
+              <button type="button" class="d-item ${it.id === activeCat.id ? "active" : ""}" data-id="${it.id}" onclick="pickCategory('${it.id}', null, true)">
+                ${esc(it.name)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerOverlay").classList.toggle("open", open);
+    }
+
+    function toggleSocialMenu() {
+      document.getElementById("socialMenu").classList.toggle("open");
+    }
+
+    function pickCategory(id, btnEl, closeMenu) {
+      openBrowserView();
+      const found = ALL_CATS.find(c => c.id === id) || ALL_CATS[0];
+      activeCat = found;
+      document.querySelectorAll("#quickCatBar .cat-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.querySelectorAll("#drawerContent .d-item").forEach(b => b.classList.toggle("active", b.dataset.id === found.id));
+      document.getElementById("langBar").classList.toggle("show", found.id === "india_news");
+      document.getElementById("feedHeading").textContent = found.name;
+      if (closeMenu) toggleDrawer(false);
+      loadFeed();
+    }
+
+    function pickLang(code, el) {
+      activeLang = code;
+      document.querySelectorAll("#langBar .lang-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      loadFeed();
+    }
+
+    async function fetchRss(url, badgeLabel, maxCount = 8) {
+      try {
+        const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`);
+        if (!r.ok) throw new Error("RSS error");
+        const j = await r.json();
+        if (j && Array.isArray(j.items) && j.items.length) {
+          return j.items.slice(0, maxCount).map(it => {
+            const raw = String(it.title || "").trim();
+            const parts = raw.split(" - ");
+            const src = parts.length > 1 ? parts.pop().trim() : (it.author || badgeLabel);
+            const title = parts.join(" - ").trim() || raw;
+            return {
+              badge: `${src} • ${badgeLabel}`,
+              title,
+              time: it.pubDate ? new Date(it.pubDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Today",
+              url: it.link || `https://news.google.com/search?q=${encodeURIComponent(title)}`
+            };
+          });
+        }
+      } catch (_) {}
+      return [{
+        badge: badgeLabel,
+        title: `Open ${badgeLabel} stories on Google News`,
+        time: "Google News",
+        url: `https://news.google.com/search?q=${encodeURIComponent(badgeLabel)}`
+      }];
+    }
+
+    async function loadFeed() {
+      const listEl = document.getElementById("feedList");
+      const statusEl = document.getElementById("feedStatus");
+      listEl.innerHTML = `<div class="card"><div class="headline">Loading ${esc(activeCat.name)}...</div></div>`;
+      statusEl.textContent = "Updating...";
+
+      let items = [];
+      if (activeCat.id === "india_news") {
+        const langs = activeLang === "all" ? ["hi", "bn", "or", "te", "ta"] : [activeLang];
+        const batches = await Promise.all(langs.map(l => fetchRss(INDIA_LANG_RSS[l], LANG_LABELS[l], activeLang === "all" ? 2 : 8)));
+        items = batches.flat();
+      } else {
+        items = await fetchRss(activeCat.rss, activeCat.name, 10);
+      }
+
+      if (items[0] && items[0].url) {
+        document.getElementById("footerAdLink").href = items[0].url;
+        document.getElementById("footerAdLink").textContent = `${items[0].title.slice(0, 46)}... ↗`;
+      }
+
+      listEl.innerHTML = items.map(it => `
+        <article class="card">
+          <span class="badge">${esc(it.badge)}</span>
+          <div class="headline">${esc(it.title)}</div>
+          <div class="meta">
+            <span>${esc(it.time)}</span>
+            <a class="link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Read Full ↗</a>
+          </div>
+        </article>
+      `).join("");
+      statusEl.textContent = `${items.length} stories`;
+    }
+
+    function renderTicker() {
+      const pool = computeGlobalClaimedAndRemaining();
+      const items = [
+        { label: "HARAMI POOL", val: `${pool.remaining.toFixed(0)} Left`, dir: "up", url: "#walletPage" },
+        { label: "COMMUNITY", val: `${getUserRegistry().length} Members`, dir: "up", url: "#walletPage" },
+        { label: "SENSEX", val: "Live ↗", dir: "up", url: "https://www.google.com/search?q=sensex+live+today" },
+        { label: "NIFTY 50", val: "Live ↗", dir: "up", url: "https://www.google.com/search?q=nifty+50+live+today" },
+        { label: "GOLD 24K", val: "Today ↗", dir: "down", url: "https://www.google.com/search?q=gold+rate+today+india+24k" }
+      ];
+      const html = items.map(i => `<a class="ticker-item" href="${i.url}" ${i.url.startsWith("#") ? 'onclick="openWalletPage();return false;"' : 'target="_blank" rel="noopener noreferrer"'}>${i.label}: <span class="${i.dir}">${i.val}</span></a>`).join("");
+      document.getElementById("tickerTrack").innerHTML = html + html;
+    }
+
+    function openGoogleSearch(override) {
+      openBrowserView();
+      const q = (typeof override === "string" ? override : document.getElementById("googleSearchInput").value || "").trim();
+      hideSug();
+      if (!q) return;
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function onSearchType() {
+      clearTimeout(sugTimer);
+      sugTimer = setTimeout(fetchSug, 200);
+    }
+
+    function onSearchKey(e) {
+      if (e.key === "Enter") { e.preventDefault(); openGoogleSearch(); }
+      else if (e.key === "Escape") hideSug();
+    }
+
+    function hideSug() {
+      const b = document.getElementById("suggestBox");
+      b.classList.remove("open");
+      b.innerHTML = "";
+    }
+
+    window.__mgGlobalSug = function (data) {
+      const b = document.getElementById("suggestBox");
+      const list = Array.isArray(data) && Array.isArray(data[1]) ? data[1].slice(0, 6) : [];
+      if (!list.length) { hideSug(); return; }
+      b.innerHTML = list.map(t => `<button type="button" class="sug-btn" onclick='pickSug(${JSON.stringify(String(t))})'>${esc(String(t))}</button>`).join("");
+      b.classList.add("open");
+    };
+
+    function pickSug(val) {
+      document.getElementById("googleSearchInput").value = val;
+      openGoogleSearch(val);
+    }
+
+    function fetchSug() {
+      const q = (document.getElementById("googleSearchInput").value || "").trim();
+      if (!q) { hideSug(); return; }
+      const old = document.getElementById("mgSugScr");
+      if (old) old.remove();
+      const s = document.createElement("script");
+      s.id = "mgSugScr";
+      s.src = `https://suggestqueries.google.com/complete/search?client=chrome&q=${encodeURIComponent(q)}&callback=__mgGlobalSug`;
+      s.onerror = () => hideSug();
+      document.body.appendChild(s);
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("socialWrap").contains(e.target)) {
+        document.getElementById("socialMenu").classList.remove("open");
+      }
+      if (!document.getElementById("searchContainer").contains(e.target)) {
+        hideSug();
+      }
+    });
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    buildDrawer();
+    renderTicker();
+    refreshWalletUI();
+    loadFeed();
+  </script>
+</body>
+</html>
