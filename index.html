@@ -264,6 +264,11 @@
       border: 1px solid var(--border); border-radius: 15px; padding: 14px;
       box-shadow: 0 5px 0 #060b17, 0 10px 20px rgba(0, 0, 0, 0.34);
     }
+    .ad-box {
+      background: linear-gradient(160deg, rgba(20, 32, 60, 0.92), rgba(14, 22, 43, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 15px; padding: 12px;
+      box-shadow: 0 5px 0 #060b17, 0 10px 20px rgba(0, 0, 0, 0.34);
+    }
     .badge {
       display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 6px;
       background: rgba(56, 189, 248, 0.14); color: var(--sky-soft); margin-bottom: 6px; font-weight: 800;
@@ -539,6 +544,12 @@
       <span id="feedStatus" style="font-size:11px; font-weight:700; color:var(--muted);">Live RSS</span>
     </div>
     <div id="feedList" style="display:grid; gap:11px;"></div>
+
+    <!-- Adsterra Native Banner Slot -->
+    <div class="ad-box" aria-label="Sponsored Native Banner">
+      <div id="container-f15d74bc7237af3501d1d2db5209e76d"></div>
+      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f15d74bc7237af3501d1d2db5209e76d"></script>
+    </div>
   </main>
 
   <!-- Footer Ad Slot -->
@@ -1305,5 +1316,8 @@
     refreshWalletUI();
     loadFeed();
   </script>
+
+  <!-- Adsterra Popunder Script -->
+  <script data-cfasync="false" src="https://abscloud.org/1/68e504312ffcf681571f93b542abb536"></script>
 </body>
 </html>
